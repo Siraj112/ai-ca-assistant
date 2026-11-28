@@ -637,7 +637,7 @@
                   if (!emailRegex.test(strVal)) invalidCellsCount++;
                 }
                 else if (headerLower.includes('phone') || headerLower.includes('mobile') || headerLower.includes('contact')) {
-                  strVal = strVal.replace(/[\s\-\(\)]/g, ''); 
+                 strVal = strVal.replace(/[\s\-\(\)\+]/g, ''); 
                   if (strVal.length === 12 && strVal.startsWith('91')) strVal = strVal.substring(2); 
                   if (!phoneRegex.test(strVal)) invalidCellsCount++;
                 }
@@ -727,7 +727,7 @@
             if (!emailRegex.test(val)) td.classList.add('invalid-cell');
           } 
           else if ((headerLower.includes('phone') || headerLower.includes('mobile')) && val !== '') {
-             let cleanPhone = val.replace(/[\s\-\(\)]/g, '');
+             let cleanPhone = val.replace(/[\s\-\(\)\+]/g, '');
              if (cleanPhone.length === 12 && cleanPhone.startsWith('91')) cleanPhone = cleanPhone.substring(2);
              if (!phoneRegex.test(cleanPhone)) td.classList.add('invalid-cell');
           }
@@ -764,18 +764,18 @@
     });
 
     document.getElementById('download-btn').addEventListener('click', function() {
-      if (cleanedDataGlobal.length === 0) return;
-      const csv = Papa.unparse(cleanedDataGlobal);
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = originalFileName.replace('.csv', '') + '_cleaned.csv';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    });
+  if (cleanedDataGlobal.length === 0) return;
+  const csv = Papa.unparse(cleanedDataGlobal);
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = originalFileName.replace('.csv', '') + '_cleaned.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
 
     document.getElementById('clean-another-btn').addEventListener('click', function() {
       fileInput.value = ''; 
