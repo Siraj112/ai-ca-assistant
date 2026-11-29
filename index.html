@@ -1000,6 +1000,12 @@ document.getElementById('start-recon-btn').addEventListener('click', function() 
   });
 
   // 3. Result Screen par Numbers update karo
+  // FIX: Missing in 2B wale invoices ko bhi mismatch me count karo
+bookMap.forEach((value) => {
+  if (value.status === 'Missing in 2B') mismatchCount++;
+});
+
+// 3. Result Screen par Numbers update karo
   document.getElementById('res-total-book').textContent = purchaseData.length;
   document.getElementById('res-total-2b').textContent = gstrData.length;
   document.getElementById('res-matched').textContent = matchedCount;
