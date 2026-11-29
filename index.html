@@ -830,6 +830,75 @@
       fileInput.value = ''; 
       document.body.dataset.view = 'upload';
     });
+        
+
+    // ==========================================
+    // PHASE 6B: GST RECON FILE UPLOAD LOGIC
+    // ==========================================
+    
+    let purchaseData = null;
+    let gstrData = null;
+
+    // 1. Drop-zones ko clickable banao (taaki click karne par file picker khule)
+    document.querySelectorAll('[data-screen="gst-upload"] .drop-zone').forEach(zone => {
+      zone.addEventListener('click', () => {
+        const fileInput = zone.querySelector('input[type="file"]');
+        if (fileInput) fileInput.click();
+      });
+    });
+
+    // 2. Purchase Book File Read karo
+    document.getElementById('purchase-file').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      const titleEl = this.parentElement.querySelector('.drop-zone-title');
+      titleEl.textContent = "Reading file...";
+
+      Papa.parse(file, {
+        header: true,
+        skipEmptyLines: true,
+        complete: function(results) {
+          purchaseData = results.data;
+          titleEl.textContent = file.name;
+          titleEl.style.color = "var(--color-success)"; // Naam green ho jayega
+          checkEnableMatch();
+        }
+      });
+    });
+
+    // 3. GSTR-2B File Read karo
+    document.getElementById('gstr-file').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      const titleEl = this.parentElement.querySelector('.drop-zone-title');
+      titleEl.textContent = "Reading file...";
+
+      Papa.parse(file, {
+        header: true,
+        skipEmptyLines: true,
+        complete: function(results) {
+          gstrData = results.data;
+          titleEl.textContent = file.name;
+          titleEl.style.color = "var(--color-success)"; // Naam green ho jayega
+          checkEnableMatch();
+        }
+      });
+    });
+
+    // 4. Button Enable karne ka logic
+    function checkEnableMatch() {
+      const btn = document.getElementById('start-recon-btn');
+      if (purchaseData && gstrData) {
+        btn.disabled = false;
+        btn.style.opacity = '1';
+        btn.textContent = "Match Invoices Now";
+      }
+    }
+  </script>
+</body>
+</html>
   </script>
 </body>
 </html>
