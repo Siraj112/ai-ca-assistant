@@ -483,9 +483,58 @@
     <button type="button" class="btn btn-primary btn-block" id="choose-file-btn">
       Choose CSV File
     </button>
+    <!-- Naya Button GST Recon ke liye -->
+<section style="margin-top: 32px; border-top: 1px solid var(--color-border); padding-top: 24px; text-align: center;">
+  <p style="color: var(--color-text-secondary); font-size: 14px; margin-bottom: 12px;">Looking for GST Matching?</p>
+  <button type="button" class="btn btn-primary btn-block" onclick="document.body.dataset.view = 'gst-upload'" style="background: white; color: var(--color-primary); border: 2px solid var(--color-primary);">
+    Switch to GST Reconciliation
+  </button>
+</section>
   </main>
 
-  <!-- ============ S2: PARSING ============ -->
+
+
+<!-- ============ S5: GST UPLOAD SCREEN ============ -->
+<main class="screen" data-screen="gst-upload">
+  <header class="top-bar">
+    <button type="button" class="btn btn-ghost" onclick="document.body.dataset.view = 'upload'">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Back
+    </button>
+    <span class="filename-badge">GST Recon</span>
+  </header>
+
+  <section class="upload-hero">
+    <h1>Match your Purchase Book with GSTR-2B.</h1>
+    <p class="subtext">Upload both files to instantly find missing or mismatched invoices.</p>
+  </section>
+
+  <div style="display: flex; flex-direction: column; gap: 16px;">
+    <!-- Upload Box 1 -->
+    <div class="drop-zone" style="padding: 24px;">
+      <svg class="drop-zone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      <div class="drop-zone-title">1. Upload Purchase Book</div>
+      <div class="drop-zone-sub">Client's CSV data</div>
+      <input type="file" id="purchase-file" accept=".csv" style="display: none;" />
+    </div>
+
+    <!-- Upload Box 2 -->
+    <div class="drop-zone" style="padding: 24px;">
+      <svg class="drop-zone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      <div class="drop-zone-title">2. Upload GSTR-2B</div>
+      <div class="drop-zone-sub">Government Portal Data</div>
+      <input type="file" id="gstr-file" accept=".csv" style="display: none;" />
+    </div>
+  </div>
+
+  <footer class="sticky-bar" style="margin-top: 32px;">
+    <button type="button" class="btn btn-primary btn-block" id="start-recon-btn" disabled style="opacity: 0.5;">
+      Match Invoices
+    </button>
+  </footer>
+</main>
+
+ <!-- ============ S2: PARSING ============ -->
   <main class="screen" data-screen="parsing" aria-live="polite">
     <div class="parsing-container">
       <div class="spinner" aria-hidden="true"></div>
