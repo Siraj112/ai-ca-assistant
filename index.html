@@ -80,6 +80,7 @@
     body[data-view="results"] [data-screen="results"],
     body[data-view="error"] [data-screen="error"] { display: block; }
     body[data-view="gst-upload"] [data-screen="gst-upload"] { display: block; }
+    body[data-view="gst-results"] [data-screen="gst-results"] { display: block; }
     /* ============ LAYOUT WRAPPER ============ */
     .screen {
       max-width: 720px;
@@ -533,7 +534,57 @@
     </button>
   </footer>
 </main>
+<!-- ============ S6: GST RESULTS SCREEN ============ -->
+<main class="screen" data-screen="gst-results">
+  <header class="top-bar">
+    <button type="button" class="btn btn-ghost" onclick="document.body.dataset.view = 'gst-upload'">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Back
+    </button>
+    <span class="filename-badge">Recon Results</span>
+  </header>
 
+  <section class="upload-hero">
+    <h1>Reconciliation Report</h1>
+    <p class="subtext">Here is the summary of your matched invoices.</p>
+  </section>
+
+  <section class="summary-grid" aria-label="Reconciliation summary">
+    <div class="summary-card">
+      <div class="summary-label">Total in Book</div>
+      <div class="summary-value" id="res-total-book">0</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">Total in 2B</div>
+      <div class="summary-value" id="res-total-2b">0</div>
+    </div>
+    <div class="summary-card cleaned">
+      <div class="summary-label">Matched</div>
+      <div class="summary-value" id="res-matched">0</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">Mismatches</div>
+      <div class="summary-value" id="res-mismatch" style="color: var(--color-error);">0</div>
+    </div>
+  </section>
+
+  <div class="table-wrapper" style="margin-top: 24px;">
+    <table class="preview-table">
+      <thead>
+        <tr>
+          <th>Invoice No</th>
+          <th>Status</th>
+          <th>Amount</th>
+        </tr>
+      </thead>
+      <tbody id="recon-tbody">
+        <tr>
+          <td colspan="3" style="text-align: center; padding: 20px;">Results will appear here.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
  <!-- ============ S2: PARSING ============ -->
   <main class="screen" data-screen="parsing" aria-live="polite">
     <div class="parsing-container">
@@ -895,10 +946,97 @@
         btn.style.opacity = '1';
         btn.textContent = "Match Invoices Now";
       }
+    } 
+    // ==========================================
+// PHASE 6C: MATCHING ENGINE LOGIC (DIMAAG)
+// ==========================================
+
+document.getElementById('start-recon-btn').addEventListener('click', function() {
+  if (!purchaseData || !gstrData) return;
+
+  let bookMap = new Map();
+  let matchedCount = 0;
+  let mismatchCount = 0;
+
+  // 1. Purchase Book data ko map me daalo (Invoice no. ke basis par)
+  purchaseData.forEach(row => {
+    // Column ke naam dhoondho (case-insensitive)
+    let invKey = Object.keys(row).find(k => k.toLowerCase().includes('invoice') || k.toLowerCase().includes('inv'));
+    let amtKey = Object.keys(row).find(k => k.toLowerCase().includes('amount') || k.toLowerCase().includes('value') || k.toLowerCase().includes('taxable'));
+    
+    if (invKey && row[invKey]) {
+      bookMap.set(row[invKey].trim(), {
+        amount: amtKey ? parseFloat(row[amtKey]) || 0 : 0,
+        status: 'Missing in 2B' 
+      });
     }
-  </script>
-</body>
-</html>
+  });
+
+  // 2. GSTR-2B data se match karo
+  gstrData.forEach(row => {
+    let invKey = Object.keys(row).find(k => k.toLowerCase().includes('invoice') || k.toLowerCase().includes('inv'));
+    let amtKey = Object.keys(row).find(k => k.toLowerCase().includes('amount') || k.toLowerCase().includes('value') || k.toLowerCase().includes('taxable'));
+    
+    if (invKey && row[invKey]) {
+      let invNo = row[invKey].trim();
+      let amt2b = amtKey ? parseFloat(row[amtKey]) || 0 : 0;
+
+      if (bookMap.has(invNo)) {
+        let bookItem = bookMap.get(invNo);
+        // Amount match karo (1 rupee ka tolerance rakha hai)
+        if (Math.abs(bookItem.amount - amt2b) < 1) {
+          bookItem.status = 'Matched';
+          matchedCount++;
+        } else {
+          bookItem.status = 'Amount Mismatch';
+          mismatchCount++;
+        }
+      } else {
+         // 2B me hai par book me nahi
+         bookMap.set(invNo, { amount: amt2b, status: 'Missing in Book' });
+         mismatchCount++;
+      }
+    }
+  });
+
+  // 3. Result Screen par Numbers update karo
+  document.getElementById('res-total-book').textContent = purchaseData.length;
+  document.getElementById('res-total-2b').textContent = gstrData.length;
+  document.getElementById('res-matched').textContent = matchedCount;
+  document.getElementById('res-mismatch').textContent = mismatchCount;
+
+  // 4. Table render karo
+  const tbody = document.getElementById('recon-tbody');
+  tbody.innerHTML = '';
+  
+  bookMap.forEach((value, key) => {
+    let tr = document.createElement('tr');
+    
+    let tdInv = document.createElement('td');
+    tdInv.textContent = key;
+    
+    let tdStatus = document.createElement('td');
+    tdStatus.textContent = value.status;
+    if (value.status === 'Matched') {
+      tdStatus.style.color = "var(--color-success)";
+      tdStatus.style.fontWeight = "600";
+    } else {
+      tdStatus.style.color = "var(--color-error)";
+      tdStatus.style.fontWeight = "600";
+    }
+
+    let tdAmt = document.createElement('td');
+    tdAmt.textContent = value.amount;
+
+    tr.appendChild(tdInv);
+    tr.appendChild(tdStatus);
+    tr.appendChild(tdAmt);
+    tbody.appendChild(tr);
+  });
+
+  // 5. Result Screen par jao
+  document.body.dataset.view = 'gst-results';
+});
   </script>
 </body>
 </html>
