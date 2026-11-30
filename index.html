@@ -899,6 +899,7 @@
     
     let purchaseData = null;
     let gstrData = null;
+    let reconResultsGlobal = null; 
 
     // 1. Drop-zones ko clickable banao (taaki click karne par file picker khule)
     document.querySelectorAll('[data-screen="gst-upload"] .drop-zone').forEach(zone => {
@@ -1051,7 +1052,36 @@ bookMap.forEach((value) => {
   });
 
   // 5. Result Screen par jao
+  reconResultsGlobal = bookMap;
   document.body.dataset.view = 'gst-results';
+});
+    // ==========================================
+// PHASE 6D: DOWNLOAD GST RECON REPORT
+// ==========================================
+document.getElementById('download-recon-btn').addEventListener('click', function() {
+  if (!reconResultsGlobal || reconResultsGlobal.size === 0) return;
+
+  let csvData = [];
+  
+  reconResultsGlobal.forEach((value, key) => {
+    csvData.push({
+      'Invoice_No': key,
+      'Status': value.status,
+      'Amount': value.amount
+    });
+  });
+
+  const csv = Papa.unparse(csvData);
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'GST_Reconciliation_Report.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 });
   </script>
 </body>
