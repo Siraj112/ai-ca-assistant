@@ -253,7 +253,14 @@
 
     .table-caption { font-size: 12px; color: var(--color-text-secondary); text-align: center; margin-bottom: var(--space-6); }
     .sticky-bar { position: sticky; bottom: 0; background: linear-gradient(to top, var(--color-bg) 70%, rgba(11, 15, 25, 0.8)); padding: var(--space-4) 0 var(--space-2); margin-top: var(--space-2); }
-  </style>
+  
+    /* Premium Cards & Icons */
+    .summary-card { display: flex; flex-direction: column; gap: 8px; position: relative; overflow: hidden; }
+    .summary-icon { width: 24px; height: 24px; color: var(--color-text-secondary); margin-bottom: 4px; }
+    .summary-card.cleaned .summary-icon { color: var(--color-success); }
+    .insight-box { background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(79, 70, 229, 0.05)); border: 1px solid rgba(79, 70, 229, 0.2); border-radius: var(--radius-md); padding: 12px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; font-size: 13px; color: #EEF2FF; line-height: 1.4; }
+    .insight-box svg { flex-shrink: 0; color: #4F46E5; }
+</style>
 </head>
 
 <body data-view="upload">
@@ -427,23 +434,15 @@
     </header>
 
     <section class="summary-grid" aria-label="Cleaning summary">
-      <div class="summary-card">
-        <div class="summary-label">Total Rows</div>
-        <div class="summary-value" id="stat-total">0</div>
-      </div>
-      <div class="summary-card">
-        <div class="summary-label">Duplicates</div>
-        <div class="summary-value" id="stat-duplicates">0</div>
-      </div>
-      <div class="summary-card">
-        <div class="summary-label">Empty Rows</div>
-        <div class="summary-value" id="stat-empty">0</div>
-      </div>
-      <div class="summary-card cleaned">
-        <div class="summary-label">Cleaned</div>
-        <div class="summary-value" id="stat-cleaned">0</div>
-      </div>
+      <div class="summary-card"><svg class="summary-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><div class="summary-label">Total Rows</div><div class="summary-value" id="stat-total">0</div></div>
+      <div class="summary-card"><svg class="summary-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 12h8"/></svg><div class="summary-label">Duplicates</div><div class="summary-value" id="stat-duplicates">0</div></div>
+      <div class="summary-card"><svg class="summary-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><div class="summary-label">Empty Rows</div><div class="summary-value" id="stat-empty">0</div></div>
+      <div class="summary-card cleaned"><svg class="summary-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><div class="summary-label">Cleaned</div><div class="summary-value" id="stat-cleaned">0</div></div>
     </section>
+    <div class="insight-box" id="insight-box" style="display: none;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+      <span id="insight-text">AI Insight: You saved 2 hours of manual work!</span>
+    </div>
 
     <div class="warning-banner" id="warning-banner" hidden>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -605,6 +604,12 @@
             document.getElementById('warning-banner').hidden = true;
           }
 
+          // AI Insight Logic
+          let insightBox = document.getElementById('insight-box');
+          if (duplicatesRemoved > 0 || emptyRowsRemoved > 0) {
+            insightBox.style.display = 'flex';
+            document.getElementById('insight-text').textContent = `AI Insight: We cleaned ${duplicatesRemoved + emptyRowsRemoved} errors for you, saving you roughly 2 hours of manual work!`;
+          }
           renderTable(headersGlobal, rawDataGlobal);
           document.body.dataset.view = 'results';
         },
