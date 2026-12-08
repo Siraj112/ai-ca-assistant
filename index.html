@@ -537,7 +537,7 @@
 
           rawDataGlobal.forEach(function(row) {
             let rowValues = Object.values(row);
-            let isEmpty = rowValues.every(val => val === null || val === undefined || val.toString().trim() === '');
+            let isEmpty = rowValues.length === 0 || rowValues.every(val => val === null || val === undefined || val.toString().trim() === '');
             
             if (isEmpty) {
               emptyRowsRemoved++;
@@ -562,7 +562,7 @@
                 }
                 else if (headerLower.includes('gst') || headerLower.includes('gstin')) {
                   strVal = strVal.toUpperCase();
-                  if (strVal.length === 15 && !gstRegex.test(strVal)) invalidCellsCount++;
+                  if (strVal.length !== 15 || !gstRegex.test(strVal)) invalidCellsCount++;
                 }
                 else if (headerLower.includes('pan')) {
                   strVal = strVal.toUpperCase();
@@ -657,7 +657,7 @@
              if (!phoneRegex.test(cleanPhone)) td.classList.add('invalid-cell');
           }
           else if ((headerLower.includes('gst') || headerLower.includes('gstin')) && val !== '') {
-             if (val.length === 15 && !gstRegex.test(val)) td.classList.add('invalid-cell');
+             if (val.length !== 15 || !gstRegex.test(val)) td.classList.add('invalid-cell');
           }
           else if (headerLower.includes('pan') && val !== '') {
              if (!panRegex.test(val)) td.classList.add('invalid-cell');
