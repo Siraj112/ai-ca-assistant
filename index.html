@@ -519,10 +519,16 @@
     fileInput.addEventListener('change', function(event) {
       const file = event.target.files[0];
       if (!file) return;
+      if (file.size === 0) { alert('Error: File is empty. Please upload a valid CSV.'); return; }
       originalFileName = file.name;
 
       document.body.dataset.view = 'parsing';
       document.getElementById('parsing-filename').textContent = file.name;
+
+      const statusText = document.querySelector('.parsing-status');
+      statusText.textContent = 'Reading file data...';
+      setTimeout(() => { statusText.textContent = 'Cleaning duplicates and empty rows...'; }, 800);
+      setTimeout(() => { statusText.textContent = 'Validating formats (Email, PAN, GSTIN)...'; }, 1600);
 
       Papa.parse(file, {
         header: true, 
@@ -626,8 +632,10 @@
             insightBox.style.display = 'flex';
             document.getElementById('insight-text').textContent = `AI Insight: We cleaned ${duplicatesRemoved + emptyRowsRemoved} errors for you, saving you roughly 2 hours of manual work!`;
           }
-          renderTable(headersGlobal, rawDataGlobal);
-          document.body.dataset.view = 'results';
+          setTimeout(() => {
+            renderTable(headersGlobal, rawDataGlobal);
+            document.body.dataset.view = 'results';
+          }, 2500);
         },
         error: function(err) {
           alert("Error reading file: " + err.message);
