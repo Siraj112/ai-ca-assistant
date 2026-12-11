@@ -261,6 +261,7 @@
     .insight-box { background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(79, 70, 229, 0.05)); border: 1px solid rgba(79, 70, 229, 0.2); border-radius: var(--radius-md); padding: 12px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; font-size: 13px; color: #EEF2FF; line-height: 1.4; }
     .insight-box svg { flex-shrink: 0; color: #4F46E5; }
 </style>
+  <link rel="manifest" href="/manifest.json" />
 </head>
 
 <body data-view="upload">
@@ -922,6 +923,14 @@ document.getElementById('download-recon-btn').addEventListener('click', function
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 });
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js');
+      });
+    }
   </script>
 </body>
 </html>
