@@ -50,6 +50,41 @@
       setTimeout(renderHistory, 500); // Thoda wait karke render karo
     });
 
+
+    // ==========================================
+    // ROBUST HISTORY SYSTEM
+    // ==========================================
+    function saveHistory(fileName) {
+      try {
+        let history = JSON.parse(localStorage.getItem('aica_history') || '[]');
+        history.unshift({ name: fileName, time: new Date().toLocaleTimeString() });
+        history = history.slice(0, 5); 
+        localStorage.setItem('aica_history', JSON.stringify(history));
+      } catch(e) { console.log('History Save Error:', e); }
+    }
+
+    function renderHistory() {
+      try {
+        let history = JSON.parse(localStorage.getItem('aica_history') || '[]');
+        let container = document.getElementById('recent-activity-container');
+        let list = document.getElementById('recent-activity-list');
+        
+        if (history.length > 0 && container && list) {
+          container.style.display = 'block';
+          list.innerHTML = history.map(item => `
+            <div class="activity-item" style="display:flex; justify-content:space-between; padding:12px; background:var(--color-surface); border-radius:8px; border:1px solid var(--color-border); margin-bottom:8px; font-size:13px;">
+              <span style="color:var(--color-text-primary); font-weight:500;">📄 ${item.name}</span>
+              <span style="color:var(--color-text-secondary); font-size:11px;">${item.time}</span>
+            </div>
+          `).join('');
+        }
+      } catch(e) { console.log('History Render Error:', e); }
+    }
+
+    window.addEventListener('load', () => {
+        setTimeout(renderHistory, 500);
+    });
+
 </script>
 
   <style>
@@ -699,7 +734,6 @@
           document.getElementById('stat-empty').textContent = emptyRowsRemoved;
           document.getElementById('stat-cleaned').textContent = cleanedData.length;
           document.getElementById('filename-badge').textContent = file.name;
-          saveHistory(file.name);
 
           if (invalidCellsCount > 0) {
             document.getElementById('warning-text').textContent = `${invalidCellsCount} cells have invalid formatting and are flagged.`;
@@ -724,6 +758,7 @@
             insightBox.style.display = 'flex';
             document.getElementById('insight-text').textContent = `AI Insight: We cleaned ${duplicatesRemoved + emptyRowsRemoved} errors for you, saving you roughly 2 hours of manual work!`;
           }
+          saveHistory(file.name);
           setTimeout(() => {
             renderTable(headersGlobal, rawDataGlobal);
             document.body.dataset.view = 'results';
@@ -1082,6 +1117,41 @@ document.getElementById('download-recon-btn').addEventListener('click', function
       setTimeout(renderHistory, 500); // Thoda wait karke render karo
     });
 
+
+    // ==========================================
+    // ROBUST HISTORY SYSTEM
+    // ==========================================
+    function saveHistory(fileName) {
+      try {
+        let history = JSON.parse(localStorage.getItem('aica_history') || '[]');
+        history.unshift({ name: fileName, time: new Date().toLocaleTimeString() });
+        history = history.slice(0, 5); 
+        localStorage.setItem('aica_history', JSON.stringify(history));
+      } catch(e) { console.log('History Save Error:', e); }
+    }
+
+    function renderHistory() {
+      try {
+        let history = JSON.parse(localStorage.getItem('aica_history') || '[]');
+        let container = document.getElementById('recent-activity-container');
+        let list = document.getElementById('recent-activity-list');
+        
+        if (history.length > 0 && container && list) {
+          container.style.display = 'block';
+          list.innerHTML = history.map(item => `
+            <div class="activity-item" style="display:flex; justify-content:space-between; padding:12px; background:var(--color-surface); border-radius:8px; border:1px solid var(--color-border); margin-bottom:8px; font-size:13px;">
+              <span style="color:var(--color-text-primary); font-weight:500;">📄 ${item.name}</span>
+              <span style="color:var(--color-text-secondary); font-size:11px;">${item.time}</span>
+            </div>
+          `).join('');
+        }
+      } catch(e) { console.log('History Render Error:', e); }
+    }
+
+    window.addEventListener('load', () => {
+        setTimeout(renderHistory, 500);
+    });
+
 </script>
 
   <script>
@@ -1124,6 +1194,41 @@ document.getElementById('download-recon-btn').addEventListener('click', function
     // Load hone par history dikhao
     document.addEventListener('DOMContentLoaded', () => {
       setTimeout(renderHistory, 500); // Thoda wait karke render karo
+    });
+
+
+    // ==========================================
+    // ROBUST HISTORY SYSTEM
+    // ==========================================
+    function saveHistory(fileName) {
+      try {
+        let history = JSON.parse(localStorage.getItem('aica_history') || '[]');
+        history.unshift({ name: fileName, time: new Date().toLocaleTimeString() });
+        history = history.slice(0, 5); 
+        localStorage.setItem('aica_history', JSON.stringify(history));
+      } catch(e) { console.log('History Save Error:', e); }
+    }
+
+    function renderHistory() {
+      try {
+        let history = JSON.parse(localStorage.getItem('aica_history') || '[]');
+        let container = document.getElementById('recent-activity-container');
+        let list = document.getElementById('recent-activity-list');
+        
+        if (history.length > 0 && container && list) {
+          container.style.display = 'block';
+          list.innerHTML = history.map(item => `
+            <div class="activity-item" style="display:flex; justify-content:space-between; padding:12px; background:var(--color-surface); border-radius:8px; border:1px solid var(--color-border); margin-bottom:8px; font-size:13px;">
+              <span style="color:var(--color-text-primary); font-weight:500;">📄 ${item.name}</span>
+              <span style="color:var(--color-text-secondary); font-size:11px;">${item.time}</span>
+            </div>
+          `).join('');
+        }
+      } catch(e) { console.log('History Render Error:', e); }
+    }
+
+    window.addEventListener('load', () => {
+        setTimeout(renderHistory, 500);
     });
 
 </script>
