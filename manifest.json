@@ -1,11 +1,12 @@
 {
   "name": "AI-CA Assistant",
   "short_name": "AI-CA",
-  "start_url": "./index.html",
+  "start_url": "/index.html",
   "display": "standalone",
   "background_color": "#0B0F19",
   "theme_color": "#0B0F19",
   "description": "AI-Powered Data Cleaner & GST Reconciler for CAs",
+  "orientation": "portrait",
   "icons": [
     {
       "src": "/icon.png",
