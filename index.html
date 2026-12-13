@@ -270,6 +270,17 @@
     .step-card { flex: 1; background: var(--color-surface); border: 1px solid var(--color-border); padding: 12px; border-radius: var(--radius-md); text-align: center; font-size: 12px; color: var(--color-text-secondary); }
     .step-card strong { display: block; color: var(--color-text-primary); margin-bottom: 4px; font-size: 14px; }
 
+
+    /* Dashboard Styles */
+    .dashboard-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; margin-top: 16px; }
+    .welcome-text { font-size: 14px; color: var(--color-text-secondary); }
+    .user-avatar { width: 32px; height: 32px; background: var(--color-primary); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; color: white; }
+    .recent-activity { margin-top: 32px; margin-bottom: 24px; }
+    .section-title { font-size: 14px; font-weight: 600; color: var(--color-text-primary); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .activity-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--color-surface); border-radius: var(--radius-md); border: 1px solid var(--color-border); margin-bottom: 8px; font-size: 13px; }
+    .activity-file { color: var(--color-text-primary); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%; }
+    .activity-time { color: var(--color-text-secondary); font-size: 11px; }
+
 </style>
   <link rel="manifest" href="/manifest.json" />
   <link rel="apple-touch-icon" href="/icon.png" />
@@ -285,6 +296,14 @@
         <span>AI-CA Assistant</span>
       </div>
     </header>
+
+    <div class="dashboard-header">
+      <div>
+        <div class="welcome-text">Welcome back, CA</div>
+        <h2 style="font-size: 20px; margin: 4px 0 0 0;">Your Dashboard</h2>
+      </div>
+      <div class="user-avatar">CA</div>
+    </div>
 
     <section class="upload-hero">
       <div class="hero-badge">✨ AI-Powered CA Assistant</div>
@@ -342,7 +361,15 @@
     <span class="filename-badge">GST Recon</span>
   </header>
 
-  <section class="upload-hero">
+  <div class="dashboard-header">
+      <div>
+        <div class="welcome-text">Welcome back, CA</div>
+        <h2 style="font-size: 20px; margin: 4px 0 0 0;">Your Dashboard</h2>
+      </div>
+      <div class="user-avatar">CA</div>
+    </div>
+
+    <section class="upload-hero">
     <h1>Match your Purchase Book with GSTR-2B.</h1>
     <p class="subtext">Upload both files to instantly find missing or mismatched invoices.</p>
   </section>
@@ -381,7 +408,15 @@
     <span class="filename-badge">Recon Results</span>
   </header>
 
-  <section class="upload-hero">
+  <div class="dashboard-header">
+      <div>
+        <div class="welcome-text">Welcome back, CA</div>
+        <h2 style="font-size: 20px; margin: 4px 0 0 0;">Your Dashboard</h2>
+      </div>
+      <div class="user-avatar">CA</div>
+    </div>
+
+    <section class="upload-hero">
     <h1>Reconciliation Report</h1>
     <p class="subtext">Here is the summary of your matched invoices.</p>
   </section>
@@ -628,6 +663,7 @@
           document.getElementById('stat-empty').textContent = emptyRowsRemoved;
           document.getElementById('stat-cleaned').textContent = cleanedData.length;
           document.getElementById('filename-badge').textContent = file.name;
+          saveHistory(file.name);
 
           if (invalidCellsCount > 0) {
             document.getElementById('warning-text').textContent = `${invalidCellsCount} cells have invalid formatting and are flagged.`;
@@ -751,6 +787,38 @@
       document.body.dataset.view = 'upload';
     });
         
+
+    
+    // Save to History Function
+    function saveHistory(fileName) {
+      let history = JSON.parse(localStorage.getItem('aica_history') || '[]');
+      history.unshift({ name: fileName, time: new Date().toLocaleTimeString() });
+      history = history.slice(0, 5); // Keep only last 5
+      localStorage.setItem('aica_history', JSON.stringify(history));
+      renderHistory();
+    }
+
+    // Render History Function
+    function renderHistory() {
+      let history = JSON.parse(localStorage.getItem('aica_history') || '[]');
+      let container = document.getElementById('recent-activity-container');
+      let list = document.getElementById('recent-activity-list');
+      
+      if (history.length > 0) {
+        container.style.display = 'block';
+        list.innerHTML = history.map(item => `
+          <div class="activity-item">
+            <span class="activity-file">📄 ${item.name}</span>
+            <span class="activity-time">${item.time}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Call renderHistory when app loads
+    document.addEventListener('DOMContentLoaded', () => {
+      renderHistory();
+    });
 
     // ==========================================
     // PHASE 6B: GST RECON FILE UPLOAD LOGIC
