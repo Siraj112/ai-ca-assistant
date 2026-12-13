@@ -14,7 +14,43 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   
   <!-- PapaParse: CSV File Padhne Ka Engine -->
-  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js">
+    // ==========================================
+    // NEW: Safe Recent Activity System
+    // ==========================================
+    function saveHistory(fileName) {
+      try {
+        let history = JSON.parse(localStorage.getItem('aica_history') || '[]');
+        history.unshift({ name: fileName, time: new Date().toLocaleTimeString() });
+        history = history.slice(0, 5); 
+        localStorage.setItem('aica_history', JSON.stringify(history));
+      } catch(e) { console.log("History save error ignored"); }
+    }
+
+    function renderHistory() {
+      try {
+        let history = JSON.parse(localStorage.getItem('aica_history') || '[]');
+        let container = document.getElementById('recent-activity-container');
+        let list = document.getElementById('recent-activity-list');
+        
+        if (history.length > 0 && container && list) {
+          container.style.display = 'block';
+          list.innerHTML = history.map(item => `
+            <div class="activity-item" style="display:flex; justify-content:space-between; padding:12px; background:var(--color-surface); border-radius:8px; border:1px solid var(--color-border); margin-bottom:8px; font-size:13px;">
+              <span style="color:var(--color-text-primary); font-weight:500;">📄 ${item.name}</span>
+              <span style="color:var(--color-text-secondary); font-size:11px;">${item.time}</span>
+            </div>
+          `).join('');
+        }
+      } catch(e) { console.log("History render error ignored"); }
+    }
+    
+    // Load hone par history dikhao
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(renderHistory, 500); // Thoda wait karke render karo
+    });
+
+</script>
 
   <style>
     /* ============ DESIGN TOKENS ============ */
@@ -1010,7 +1046,43 @@ document.getElementById('download-recon-btn').addEventListener('click', function
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 });
-  </script>
+  
+    // ==========================================
+    // NEW: Safe Recent Activity System
+    // ==========================================
+    function saveHistory(fileName) {
+      try {
+        let history = JSON.parse(localStorage.getItem('aica_history') || '[]');
+        history.unshift({ name: fileName, time: new Date().toLocaleTimeString() });
+        history = history.slice(0, 5); 
+        localStorage.setItem('aica_history', JSON.stringify(history));
+      } catch(e) { console.log("History save error ignored"); }
+    }
+
+    function renderHistory() {
+      try {
+        let history = JSON.parse(localStorage.getItem('aica_history') || '[]');
+        let container = document.getElementById('recent-activity-container');
+        let list = document.getElementById('recent-activity-list');
+        
+        if (history.length > 0 && container && list) {
+          container.style.display = 'block';
+          list.innerHTML = history.map(item => `
+            <div class="activity-item" style="display:flex; justify-content:space-between; padding:12px; background:var(--color-surface); border-radius:8px; border:1px solid var(--color-border); margin-bottom:8px; font-size:13px;">
+              <span style="color:var(--color-text-primary); font-weight:500;">📄 ${item.name}</span>
+              <span style="color:var(--color-text-secondary); font-size:11px;">${item.time}</span>
+            </div>
+          `).join('');
+        }
+      } catch(e) { console.log("History render error ignored"); }
+    }
+    
+    // Load hone par history dikhao
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(renderHistory, 500); // Thoda wait karke render karo
+    });
+
+</script>
 
   <script>
     if ('serviceWorker' in navigator) {
@@ -1018,6 +1090,42 @@ document.getElementById('download-recon-btn').addEventListener('click', function
         navigator.serviceWorker.register('/sw.js');
       });
     }
-  </script>
+  
+    // ==========================================
+    // NEW: Safe Recent Activity System
+    // ==========================================
+    function saveHistory(fileName) {
+      try {
+        let history = JSON.parse(localStorage.getItem('aica_history') || '[]');
+        history.unshift({ name: fileName, time: new Date().toLocaleTimeString() });
+        history = history.slice(0, 5); 
+        localStorage.setItem('aica_history', JSON.stringify(history));
+      } catch(e) { console.log("History save error ignored"); }
+    }
+
+    function renderHistory() {
+      try {
+        let history = JSON.parse(localStorage.getItem('aica_history') || '[]');
+        let container = document.getElementById('recent-activity-container');
+        let list = document.getElementById('recent-activity-list');
+        
+        if (history.length > 0 && container && list) {
+          container.style.display = 'block';
+          list.innerHTML = history.map(item => `
+            <div class="activity-item" style="display:flex; justify-content:space-between; padding:12px; background:var(--color-surface); border-radius:8px; border:1px solid var(--color-border); margin-bottom:8px; font-size:13px;">
+              <span style="color:var(--color-text-primary); font-weight:500;">📄 ${item.name}</span>
+              <span style="color:var(--color-text-secondary); font-size:11px;">${item.time}</span>
+            </div>
+          `).join('');
+        }
+      } catch(e) { console.log("History render error ignored"); }
+    }
+    
+    // Load hone par history dikhao
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(renderHistory, 500); // Thoda wait karke render karo
+    });
+
+</script>
 </body>
 </html>
