@@ -758,11 +758,10 @@
             insightBox.style.display = 'flex';
             document.getElementById('insight-text').textContent = `AI Insight: We cleaned ${duplicatesRemoved + emptyRowsRemoved} errors for you, saving you roughly 2 hours of manual work!`;
           }
-          saveHistory(file.name);
           setTimeout(() => {
             renderTable(headersGlobal, rawDataGlobal);
             document.body.dataset.view = 'results';
-          }, 2500);
+          }, 1500); // 1.5 second delay for smooth feel
         },
         error: function(err) {
           alert("Error reading file: " + err.message);
