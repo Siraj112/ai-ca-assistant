@@ -734,7 +734,12 @@
               // P1-3: Check for ambiguous 2-digit year
               // P1-3: Check for ambiguous 2-digit year (only if year part is 2 digits)
               let dateParts = strVal.trim().replace(/[\/\.]/g, '-').split('-');
-              let isAmbiguousYear = (dateParts.length === 3 && dateParts[2].length === 2);              let formattedDate = standardizeDate(strVal);
+              // P1-3: Ambiguous 2-digit year detection (correct logic)
+              let dateParts = strVal.trim().replace(/[\/\.\s]/g, '-').split('-');
+              let isAmbiguousYear = false;
+              if (dateParts.length === 3 && dateParts[0].length !== 4 && dateParts[2].length === 2) {
+                isAmbiguousYear = true;
+              }
               if (formattedDate === "Invalid Date") {
                 invalidCellsCount++; needsReviewCount++;
                 flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'Date' });
