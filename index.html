@@ -688,6 +688,17 @@
           
           rawDataGlobal = results.data;
           headersGlobal = results.meta.fields || [];
+        // P2-1 Step 2: Required columns check
+        const requiredCols = ['invoice', 'supplier'];
+        const missingCols = requiredCols.filter(col =>
+          !headersGlobal.some(h => h && h.toLowerCase().includes(col))
+        );
+        if (missingCols.length > 0) {
+          alert('Error: Missing required columns: ' + missingCols.join(', ') + '\nPlease check your CSV headers.');
+          document.body.dataset.view = 'upload';
+          return;
+        }
+
           // Remove trailing completely empty rows (PapaParse artifact)
           let cleanRawData = rawDataGlobal.filter((row, idx) => {
             if (!row) return false;
