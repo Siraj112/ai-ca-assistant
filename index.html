@@ -736,6 +736,7 @@
               // P1-3: Ambiguous 2-digit year detection (correct logic)
               let dateParts = strVal.trim().replace(/[\/\.\s]/g, '-').split('-');
               let isAmbiguousYear = false;
+              let formattedDate = standardizeDate(strVal);
               if (dateParts.length === 3 && dateParts[0].length !== 4 && dateParts[2].length === 2) {
                 isAmbiguousYear = true;
               }
