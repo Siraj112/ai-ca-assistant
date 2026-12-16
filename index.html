@@ -307,12 +307,13 @@
     .tab.active { background: var(--color-border); color: var(--color-text-primary); font-weight: 600; }
 
     /* ============ TABLES ============ */
-    .table-wrapper {
+    .table-wrapper { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow-x: auto; margin-bottom: var(--space-2); -webkit-overflow-scrolling: touch; }
       background: var(--color-surface); border: 1px solid var(--color-border);
       border-radius: var(--radius-md); overflow-x: auto; margin-bottom: var(--space-2);
     }
-    .preview-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 100%; }
-    .preview-table th, .preview-table td {
+    .preview-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 100%; table-layout: auto; }
+    .preview-table th, .preview-table td { min-width: 110px; }  /* P1-5: minimum column width for readability */
+    .preview-table th, .preview-table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--color-border); white-space: nowrap; min-width: 110px; max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
       padding: 12px; text-align: left; border-bottom: 1px solid var(--color-border);
       white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis;
     }
