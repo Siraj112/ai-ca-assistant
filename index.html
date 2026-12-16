@@ -756,6 +756,9 @@
               }
             });
 
+            }
+            
+            let rowString = JSON.stringify(row);
             // P1-4: Check for conflicting duplicate (same Invoice No, different row content)
             let invoiceNoValue = null;
             for (let key of headersGlobal) {
@@ -774,9 +777,6 @@
               }
             } else if (invoiceNoValue) {
               seenInvoiceMap.set(invoiceNoValue, rowString);
-            }
-            
-            let rowString = JSON.stringify(row);
             if (seenRows.has(rowString)) {
               duplicatesRemoved++;
               return;
