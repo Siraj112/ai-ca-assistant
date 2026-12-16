@@ -663,7 +663,16 @@
           
           rawDataGlobal = results.data;
           headersGlobal = results.meta.fields || [];
-          let totalRows = rawDataGlobal.length;
+          // Remove trailing completely empty rows (PapaParse artifact)
+          let cleanRawData = rawDataGlobal.filter((row, idx) => {
+            if (!row) return false;
+            let vals = Object.values(row);
+            let isCompletelyEmpty = vals.every(v => v === null || v === undefined || v.toString().trim() === '');
+            // Only remove if it's the LAST row and completely empty
+            return !(isCompletelyEmpty && idx === rawDataGlobal.length - 1);
+          });
+          let totalRows = cleanRawData.length;
+          rawDataGlobal = cleanRawData;
           
           let cleanedData = [];
           let seenRows = new Set();
