@@ -676,6 +676,8 @@
           let duplicatesRemoved = 0;
           let emptyRowsRemoved = 0;
           let invalidCellsCount = 0;
+          let autoFixedCount = 0;
+          let needsReviewCount = 0;
           let flaggedDetails = []; 
 
           rawDataGlobal.forEach(function(row, index) {
@@ -742,7 +744,7 @@
           document.getElementById('filename-badge').textContent = file.name;
 
           if (invalidCellsCount > 0) {
-            document.getElementById('warning-text').textContent = `${invalidCellsCount} cells have invalid formatting and are flagged.`;
+            document.getElementById('warning-text').textContent = `🔴 ${invalidCellsCount} invalid cells detected | ✅ ${autoFixedCount} auto-corrected | ⚠️ ${needsReviewCount} need your review`;
             document.getElementById('warning-banner').hidden = false;
             
             let errBox = document.getElementById('error-details-box');
@@ -762,7 +764,7 @@
           let insightBox = document.getElementById('insight-box');
           if (duplicatesRemoved > 0 || emptyRowsRemoved > 0) {
             insightBox.style.display = 'flex';
-            document.getElementById('insight-text').textContent = `AI Insight: We cleaned ${duplicatesRemoved + emptyRowsRemoved} errors for you, saving you roughly 2 hours of manual work!`;
+            document.getElementById('insight-text').textContent = `AI Insight: Removed ${duplicatesRemoved} duplicates and ${emptyRowsRemoved} empty rows. ${autoFixedCount} cells auto-corrected, ${needsReviewCount} cells need your approval.`;
           }
           setTimeout(() => {
             renderTable(headersGlobal, rawDataGlobal);
