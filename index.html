@@ -663,12 +663,6 @@
           
           rawDataGlobal = results.data;
           headersGlobal = results.meta.fields || [];
-          // Remove trailing completely empty rows from PapaParse
-          rawDataGlobal = rawDataGlobal.filter(row => {
-            if (!row) return false;
-            let vals = Object.values(row);
-            return vals.some(v => v !== null && v !== undefined && v.toString().trim() !== '');
-          });
           let totalRows = rawDataGlobal.length;
           
           let cleanedData = [];
