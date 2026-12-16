@@ -605,6 +605,9 @@
         </svg>
         Download Clean CSV
       </button>
+      <button type="button" class="btn btn-block" id="download-error-btn" style="background: var(--color-surface); color: var(--color-warning); border: 2px solid var(--color-warning); margin-top: 12px;">
+        ⚠️ Download Error Report (CSV)
+      </button>
     </footer>
   </main>
 
@@ -687,7 +690,8 @@
           let invalidCellsCount = 0;
           let autoFixedCount = 0;
           let needsReviewCount = 0;
-          let flaggedDetails = []; 
+          let flaggedDetails = [];
+          window.flaggedDetailsGlobal = flaggedDetails; 
 
           rawDataGlobal.forEach(function(row, index) {
             let rowValues = Object.values(row);
@@ -877,6 +881,33 @@
       this.classList.add('active');
       document.getElementById('tab-messy').classList.remove('active');
       renderTable(headersGlobal, cleanedDataGlobal);
+    });
+
+    // P1-2: Error Report Download
+    document.getElementById('download-error-btn').addEventListener('click', function() {
+      let errorData = [];
+      if (window.flaggedDetailsGlobal && window.flaggedDetailsGlobal.length > 0) {
+        errorData = window.flaggedDetailsGlobal.map(e => ({
+          'Row_Number': e.row,
+          'Column_Name': e.col,
+          'Invalid_Value': e.val || 'Empty',
+          'Error_Type': e.type,
+          'Action': 'Needs Review'
+        }));
+      } else {
+        errorData = [{ 'Row_Number': '-', 'Column_Name': '-', 'Invalid_Value': '-', 'Error_Type': 'No Errors', 'Action': '-' }];
+      }
+      
+      const csv = Papa.unparse(errorData);
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = originalFileName.replace('.csv', '') + '_error_report.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     });
 
     document.getElementById('download-btn').addEventListener('click', function() {
