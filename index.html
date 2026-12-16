@@ -706,7 +706,7 @@
                 else if (headerLower.includes('phone') || headerLower.includes('mobile') || headerLower.includes('contact')) {
                  strVal = strVal.replace(/[\s\-\(\)\+]/g, ''); 
                   if (strVal.length === 12 && strVal.startsWith('91')) strVal = strVal.substring(2); 
-                  if (!phoneRegex.test(strVal)) { invalidCellsCount++; needsReviewCount++; flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'Phone' }); }
+                  if (!phoneRegex.test(strVal) || /[a-zA-Z]/.test(strVal)) { invalidCellsCount++; needsReviewCount++; flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'Phone' }); }
                 }
                 else if (headerLower.includes('gst') || headerLower.includes('gstin')) {
                   strVal = strVal.toUpperCase();
@@ -716,6 +716,10 @@
                   strVal = strVal.toUpperCase();
                   if (!panRegex.test(strVal)) { invalidCellsCount++; needsReviewCount++; flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'PAN' }); }
                 }
+              else if (headerLower.includes('amount') || headerLower.includes('value') || headerLower.includes('total')) {
+                let numVal = parseFloat(strVal.replace(/[^0-9.-]/g, ''));
+                if (isNaN(numVal) || numVal <= 0) { invalidCellsCount++; needsReviewCount++; flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'Amount' }); }
+              }
                 else if (headerLower.includes('date') || headerLower.includes('dob')) {
                   let formattedDate = standardizeDate(strVal);
                   if (formattedDate === "Invalid Date") {
@@ -734,6 +738,19 @@
               duplicatesRemoved++;
               return;
             }
+            // Check for missing required fields
+            headersGlobal.forEach(h => {
+              let hLower = h.toLowerCase();
+              if ((hLower.includes('invoice') || hLower.includes('voucher')) && (!row[h] || row[h].toString().trim() === '')) {
+                invalidCellsCount++; needsReviewCount++;
+                flaggedDetails.push({ row: index + 2, col: h, val: 'Empty', type: 'Missing Invoice No' });
+              }
+              if ((hLower.includes('supplier') || hLower.includes('vendor')) && (!row[h] || row[h].toString().trim() === '')) {
+                invalidCellsCount++; needsReviewCount++;
+                flaggedDetails.push({ row: index + 2, col: h, val: 'Empty', type: 'Missing Supplier Name' });
+              }
+            });
+            
             seenRows.add(rowString);
             cleanedData.push(row);
           });
@@ -823,6 +840,10 @@
           else if (headerLower.includes('pan') && val !== '') {
              if (!panRegex.test(val)) td.classList.add('invalid-cell');
           }
+              else if (headerLower.includes('amount') || headerLower.includes('value') || headerLower.includes('total')) {
+                let numVal = parseFloat(strVal.replace(/[^0-9.-]/g, ''));
+                if (isNaN(numVal) || numVal <= 0) { invalidCellsCount++; needsReviewCount++; flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'Amount' }); }
+              }
           else if ((headerLower.includes('date') || headerLower.includes('dob')) && val !== '') {
              if (val === "Invalid Date" || !val.match(/^\d{2}-\d{2}-\d{4}$/)) {
                td.classList.add('invalid-cell');
