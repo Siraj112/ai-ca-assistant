@@ -609,6 +609,12 @@
   </main>
 
   <script>
+    // Global Error Handler - shows errors as alerts
+    window.onerror = function(msg, url, line, col, error) {
+      alert('ERROR: ' + msg + '\nLine: ' + line + '\nCol: ' + col);
+      return false;
+    };
+
     // ================================================================
     // AI-CA Assistant — Phase 5B (Fixed): Smart Dates & PAN Validation
     // ================================================================
