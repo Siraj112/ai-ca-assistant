@@ -731,13 +731,19 @@
                 if (isNaN(numVal) || numVal <= 0) { invalidCellsCount++; needsReviewCount++; flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'Amount' }); }
               }
                 else if (headerLower.includes('date') || headerLower.includes('dob')) {
-                  let formattedDate = standardizeDate(strVal);
-                  if (formattedDate === "Invalid Date") {
-                    invalidCellsCount++; needsReviewCount++;
-                    flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'Date' });
-                  } else {
-                    strVal = formattedDate;
-                  }
+              // P1-3: Check for ambiguous 2-digit year
+              let isAmbiguousYear = /[\/\.\-]\d{2}$/.test(strVal.trim());
+              let formattedDate = standardizeDate(strVal);
+              if (formattedDate === "Invalid Date") {
+                invalidCellsCount++; needsReviewCount++;
+                flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'Date' });
+              } else if (isAmbiguousYear) {
+                invalidCellsCount++; needsReviewCount++;
+                flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'Ambiguous Date (2-digit year)' });
+                strVal = formattedDate;
+              } else {
+                strVal = formattedDate;
+              }
                 }
                 row[h] = strVal; 
               }
