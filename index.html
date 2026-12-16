@@ -656,6 +656,21 @@
       const file = event.target.files[0];
       if (!file) return;
       if (file.size === 0) { alert('Error: File is empty. Please upload a valid CSV.'); return; }
+        // P2-1: File format check (only CSV/TXT allowed)
+        const validExtensions = ['.csv', '.txt'];
+        const fileExt = file.name.toLowerCase().slice(file.name.lastIndexOf('.'));
+        if (!validExtensions.includes(fileExt)) {
+          alert('Error: Only CSV/TXT files are allowed. Please upload a valid CSV file.');
+          fileInput.value = '';
+          return;
+        }
+        // P2-1: File size check (max 10 MB)
+        if (file.size > 10 * 1024 * 1024) {
+          alert('Error: File too large. Max 10 MB allowed.');
+          fileInput.value = '';
+          return;
+        }
+
       originalFileName = file.name;
 
       document.body.dataset.view = 'parsing';
