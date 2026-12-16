@@ -709,7 +709,7 @@
                 }
                 else if (headerLower.includes('amount') || headerLower.includes('value') || headerLower.includes('total')) {
                   let numVal = parseFloat(strVal.replace(/[^0-9.-]/g, ''));
-                  if (isNaN(numVal) || numVal <= 0) { invalidCellsCount++; needsReviewCount++; }
+                  if (isNaN(numVal) || numVal <= 0) { invalidCellsCount++; needsReviewCount++; flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'Amount', originalValue: strVal, action: 'Review' }); }
                 }
                 else if (headerLower.includes('date') || headerLower.includes('dob')) {
                   let formattedDate = standardizeDate(strVal);
