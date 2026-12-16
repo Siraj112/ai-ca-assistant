@@ -790,7 +790,13 @@
               if (isEmpty) {
                 if ((hLower.includes('invoice_no') || hLower.includes('invoiceno') || hLower.includes('voucher_no') || hLower.includes('voucherno') || hLower === 'invoice' || hLower === 'voucher')) {
                   invalidCellsCount++; needsReviewCount++;
-                  flaggedDetails.push({ row: index + 2, col: h, val: 'Empty', type: 'Missing Invoice No' });
+              if (hLower.includes('voucher_no') || hLower.includes('voucherno') || hLower === 'voucher') {
+                invalidCellsCount++; needsReviewCount++;
+                flaggedDetails.push({ row: index + 2, col: h, val: 'Empty', type: 'Missing Voucher Number' });
+              } else if (hLower.includes('invoice_no') || hLower.includes('invoiceno') || hLower === 'invoice') {
+                invalidCellsCount++; needsReviewCount++;
+                flaggedDetails.push({ row: index + 2, col: h, val: 'Empty', type: 'Missing Invoice Number' });
+              }
                 }
                 if ((hLower.includes('supplier_name') || hLower.includes('suppliername') || hLower.includes('vendor_name') || hLower.includes('vendorname') || hLower === 'supplier' || hLower === 'vendor')) {
                   invalidCellsCount++; needsReviewCount++;
