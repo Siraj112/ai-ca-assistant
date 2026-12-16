@@ -757,6 +757,24 @@
             });
 
             let rowString = JSON.stringify(row);
+            // P1-4: Conflicting duplicate check (same Invoice No, different data)
+            let invoiceNoValue = null;
+            for (let key of headersGlobal) {
+              if (key && (key.toLowerCase().includes('invoice_no') || key.toLowerCase().includes('invoiceno'))) {
+                invoiceNoValue = row[key] ? row[key].toString().trim() : null;
+                break;
+              }
+            }
+            if (invoiceNoValue && seenInvoiceMap.has(invoiceNoValue)) {
+              let existingRowString = seenInvoiceMap.get(invoiceNoValue);
+              if (existingRowString !== rowString) {
+                invalidCellsCount++; needsReviewCount++;
+                flaggedDetails.push({ row: index + 2, col: 'Invoice_No', val: invoiceNoValue, type: 'Conflicting Duplicate (same Invoice No, different data)' });
+              }
+            } else if (invoiceNoValue) {
+              seenInvoiceMap.set(invoiceNoValue, rowString);
+            }
+
             if (seenRows.has(rowString)) {
               duplicatesRemoved++;
               return;
