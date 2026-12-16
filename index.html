@@ -692,25 +692,25 @@
 
                 if (headerLower.includes('email')) {
                   strVal = strVal.toLowerCase();
-                  if (!emailRegex.test(strVal)) { invalidCellsCount++; flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'Email' }); }
+                  if (!emailRegex.test(strVal)) { invalidCellsCount++; needsReviewCount++; flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'Email' }); }
                 }
                 else if (headerLower.includes('phone') || headerLower.includes('mobile') || headerLower.includes('contact')) {
                  strVal = strVal.replace(/[\s\-\(\)\+]/g, ''); 
                   if (strVal.length === 12 && strVal.startsWith('91')) strVal = strVal.substring(2); 
-                  if (!phoneRegex.test(strVal)) { invalidCellsCount++; flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'Phone' }); }
+                  if (!phoneRegex.test(strVal)) { invalidCellsCount++; needsReviewCount++; flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'Phone' }); }
                 }
                 else if (headerLower.includes('gst') || headerLower.includes('gstin')) {
                   strVal = strVal.toUpperCase();
-                  if (strVal.length !== 15 || !gstRegex.test(strVal)) { invalidCellsCount++; flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'GSTIN' }); }
+                  if (strVal.length !== 15 || !gstRegex.test(strVal)) { invalidCellsCount++; needsReviewCount++; flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'GSTIN' }); }
                 }
                 else if (headerLower.includes('pan')) {
                   strVal = strVal.toUpperCase();
-                  if (!panRegex.test(strVal)) { invalidCellsCount++; flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'PAN' }); }
+                  if (!panRegex.test(strVal)) { invalidCellsCount++; needsReviewCount++; flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'PAN' }); }
                 }
                 else if (headerLower.includes('date') || headerLower.includes('dob')) {
                   let formattedDate = standardizeDate(strVal);
                   if (formattedDate === "Invalid Date") {
-                    invalidCellsCount++;
+                    invalidCellsCount++; needsReviewCount++;
                     flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'Date' });
                   } else {
                     strVal = formattedDate;
