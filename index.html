@@ -756,11 +756,11 @@
               let isEmpty = (val === null || val === undefined || val.toString().trim() === '');
               
               if (isEmpty) {
-                if (hLower.includes('invoice') || hLower.includes('voucher')) {
+                if ((hLower.includes('invoice_no') || hLower.includes('invoiceno') || hLower.includes('voucher_no') || hLower.includes('voucherno') || hLower === 'invoice' || hLower === 'voucher')) {
                   invalidCellsCount++; needsReviewCount++;
                   flaggedDetails.push({ row: index + 2, col: h, val: 'Empty', type: 'Missing Invoice No' });
                 }
-                if (hLower.includes('supplier') || hLower.includes('vendor')) {
+                if ((hLower.includes('supplier_name') || hLower.includes('suppliername') || hLower.includes('vendor_name') || hLower.includes('vendorname') || hLower === 'supplier' || hLower === 'vendor')) {
                   invalidCellsCount++; needsReviewCount++;
                   flaggedDetails.push({ row: index + 2, col: h, val: 'Empty', type: 'Missing Supplier Name' });
                 }
