@@ -1,18 +1,20 @@
 
-const CACHE_NAME = 'aica-v2';
-const ASSETS = ['/', '/index.html', '/manifest.json', '/icon.png'];
+// Service Worker - Disabled for now
+// Cache issue ki wajah se har browser purana version dikha raha tha
+// Abhi ke liye service worker unregister kar rahe hain
 
 self.addEventListener('install', (e) => {
-  self.skipWaiting(); // Force activation
-  e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(clients.claim()); // Take control of pages immediately
-});
-
-self.addEventListener('fetch', (e) => {
-  e.respondWith(
-    caches.match(e.request).then((res) => res || fetch(e.request))
+  e.waitUntil(
+    caches.keys().then((names) => {
+      return Promise.all(names.map(name => caches.delete(name)));
+    }).then(() => {
+      return self.clients.claim();
+    }).then(() => {
+      return self.registration.unregister();
+    })
   );
 });
