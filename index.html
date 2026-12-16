@@ -733,7 +733,6 @@
                 else if (headerLower.includes('date') || headerLower.includes('dob')) {
               // P1-3: Check for ambiguous 2-digit year
               // P1-3: Check for ambiguous 2-digit year (only if year part is 2 digits)
-              let dateParts = strVal.trim().replace(/[\/\.]/g, '-').split('-');
               // P1-3: Ambiguous 2-digit year detection (correct logic)
               let dateParts = strVal.trim().replace(/[\/\.\s]/g, '-').split('-');
               let isAmbiguousYear = false;
