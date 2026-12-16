@@ -606,6 +606,9 @@
         </svg>
         Download Clean CSV
       </button>
+      <button type="button" class="btn btn-block" id="download-original-btn" style="background: var(--color-surface); color: var(--color-text-secondary); border: 2px solid var(--color-border); margin-top: 12px;">
+        📄 Download Original CSV
+      </button>
       <button type="button" class="btn btn-block" id="download-error-btn" style="background: var(--color-surface); color: var(--color-warning); border: 2px solid var(--color-warning); margin-top: 12px;">
         ⚠️ Download Error Report (CSV)
       </button>
@@ -968,6 +971,20 @@
       const a = document.createElement('a');
       a.href = url;
       a.download = originalFileName.replace('.csv', '') + '_error_report.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('download-original-btn').addEventListener('click', function() {
+      if (!rawDataGlobal || rawDataGlobal.length === 0) return;
+      const csv = Papa.unparse(rawDataGlobal);
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = originalFileName.replace('.csv', '') + '_original.csv';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
