@@ -738,18 +738,25 @@
               duplicatesRemoved++;
               return;
             }
-            // Check for missing required fields
-            headersGlobal.forEach(h => {
+            // Check for missing required fields (SAFE)
+            headersGlobal.forEach(function(h) {
+              if (!h) return;
               let hLower = h.toLowerCase();
-              if ((hLower.includes('invoice') || hLower.includes('voucher')) && (!row[h] || row[h].toString().trim() === '')) {
-                invalidCellsCount++; needsReviewCount++;
-                flaggedDetails.push({ row: index + 2, col: h, val: 'Empty', type: 'Missing Invoice No' });
-              }
-              if ((hLower.includes('supplier') || hLower.includes('vendor')) && (!row[h] || row[h].toString().trim() === '')) {
-                invalidCellsCount++; needsReviewCount++;
-                flaggedDetails.push({ row: index + 2, col: h, val: 'Empty', type: 'Missing Supplier Name' });
+              let val = row[h];
+              let isEmpty = (val === null || val === undefined || val.toString().trim() === '');
+              
+              if (isEmpty) {
+                if (hLower.includes('invoice') || hLower.includes('voucher')) {
+                  invalidCellsCount++; needsReviewCount++;
+                  flaggedDetails.push({ row: index + 2, col: h, val: 'Empty', type: 'Missing Invoice No' });
+                }
+                if (hLower.includes('supplier') || hLower.includes('vendor')) {
+                  invalidCellsCount++; needsReviewCount++;
+                  flaggedDetails.push({ row: index + 2, col: h, val: 'Empty', type: 'Missing Supplier Name' });
+                }
               }
             });
+            
             
             seenRows.add(rowString);
             cleanedData.push(row);
