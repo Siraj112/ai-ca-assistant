@@ -711,6 +711,10 @@
                   let formattedDate = standardizeDate(strVal);
                   if (formattedDate === "Invalid Date") {
                     invalidCellsCount++;
+                    needsReviewCount++;
+                    flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'Date', action: 'Review' });
+                  } else {
+                    autoFixedCount++;
                     flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'Date' });
                   } else {
                     strVal = formattedDate;
@@ -738,7 +742,7 @@
           document.getElementById('filename-badge').textContent = file.name;
 
           if (invalidCellsCount > 0) {
-            document.getElementById('warning-text').textContent = `${invalidCellsCount} cells flagged. ${autoFixedCount} auto-corrected, ${needsReviewCount} need your review.`;
+            document.getElementById('warning-text').textContent = `🔴 ${invalidCellsCount} invalid cells detected | ✅ ${autoFixedCount} auto-corrected | ⚠️ ${needsReviewCount} need your review`;
             document.getElementById('warning-banner').hidden = false;
             
             let errBox = document.getElementById('error-details-box');
@@ -758,7 +762,7 @@
           let insightBox = document.getElementById('insight-box');
           if (duplicatesRemoved > 0 || emptyRowsRemoved > 0) {
             insightBox.style.display = 'flex';
-            document.getElementById('insight-text').textContent = `AI Insight: ${duplicatesRemoved} duplicates + ${emptyRowsRemoved} empty rows removed. ${invalidCellsCount} cells flagged for your review.`;
+            document.getElementById('insight-text').textContent = `AI Insight: Removed ${duplicatesRemoved} duplicates and ${emptyRowsRemoved} empty rows. ${autoFixedCount} cells auto-corrected, ${needsReviewCount} cells need your approval.`;
           }
           setTimeout(() => {
             renderTable(headersGlobal, rawDataGlobal);
