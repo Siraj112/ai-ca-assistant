@@ -853,10 +853,6 @@
           else if (headerLower.includes('pan') && val !== '') {
              if (!panRegex.test(val)) td.classList.add('invalid-cell');
           }
-              else if (headerLower.includes('amount') || headerLower.includes('value') || headerLower.includes('total')) {
-                let numVal = parseFloat(strVal.replace(/[^0-9.-]/g, ''));
-                if (isNaN(numVal) || numVal <= 0) { invalidCellsCount++; needsReviewCount++; flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'Amount' }); }
-              }
           else if ((headerLower.includes('date') || headerLower.includes('dob')) && val !== '') {
              if (val === "Invalid Date" || !val.match(/^\d{2}-\d{2}-\d{4}$/)) {
                td.classList.add('invalid-cell');
