@@ -608,8 +608,628 @@
     </footer>
   </main>
 
-  
+  <script>
+    // ================================================================
+    // AI-CA Assistant — Phase 5B (Fixed): Smart Dates & PAN Validation
+    // ================================================================
+    
+    let rawDataGlobal = [];
+    let cleanedDataGlobal = [];
+    let headersGlobal = [];
+    let originalFileName = "";
 
+    const fileInput = document.getElementById('file-input');
+
+    // Validation Regex
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const phoneRegex = /^[0-9]{10}$/;
+    const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+    const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+
+    function standardizeDate(dateStr) {
+      if (!dateStr) return null;
+      let cleanDate = dateStr.toString().trim().replace(/[\/\.\s]/g, '-');
+      let parts = cleanDate.split('-');
+      
+      if (parts.length === 3) {
+        if (parts[0].length === 4) { // YYYY-MM-DD
+          return `${parts[2].padStart(2, '0')}-${parts[1].padStart(2, '0')}-${parts[0]}`;
+        } else if (parts[2].length >= 2) { // DD-MM-YYYY
+          let year = parts[2].length === 2 ? `20${parts[2]}` : parts[2];
+          return `${parts[0].padStart(2, '0')}-${parts[1].padStart(2, '0')}-${year}`;
+        }
+      }
+      return "Invalid Date";
+    }
+
+    fileInput.addEventListener('change', function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size === 0) { alert('Error: File is empty. Please upload a valid CSV.'); return; }
+      originalFileName = file.name;
+
+      document.body.dataset.view = 'parsing';
+      document.getElementById('parsing-filename').textContent = file.name;
+
+      const statusText = document.querySelector('.parsing-status');
+      statusText.textContent = 'Reading file data...';
+      setTimeout(() => { statusText.textContent = 'Cleaning duplicates and empty rows...'; }, 800);
+      setTimeout(() => { statusText.textContent = 'Validating formats (Email, PAN, GSTIN)...'; }, 1600);
+
+      Papa.parse(file, {
+        header: true, 
+        skipEmptyLines: false,
+        complete: function(results) {
+          
+          rawDataGlobal = results.data;
+          headersGlobal = results.meta.fields || [];
+          let totalRows = rawDataGlobal.length;
+          
+          let cleanedData = [];
+          let seenRows = new Set();
+          let duplicatesRemoved = 0;
+          let emptyRowsRemoved = 0;
+          let invalidCellsCount = 0;
+          let flaggedDetails = []; 
+
+          rawDataGlobal.forEach(function(row, index) {
+            let rowValues = Object.values(row);
+            let isEmpty = rowValues.length === 0 || rowValues.every(val => val === null || val === undefined || val.toString().trim() === '');
+            
+            if (isEmpty) {
+              emptyRowsRemoved++;
+              return;
+            }
+
+            headersGlobal.forEach(h => {
+              if (!h) return; // Safety check
+              let val = row[h];
+              if (val !== null && val !== undefined && val.toString().trim() !== '') {
+                let strVal = val.toString().trim();
+                let headerLower = h.toLowerCase();
+
+                if (headerLower.includes('email')) {
+                  strVal = strVal.toLowerCase();
+                  if (!emailRegex.test(strVal)) { invalidCellsCount++; flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'Email' }); }
+                }
+                else if (headerLower.includes('phone') || headerLower.includes('mobile') || headerLower.includes('contact')) {
+                 strVal = strVal.replace(/[\s\-\(\)\+]/g, ''); 
+                  if (strVal.length === 12 && strVal.startsWith('91')) strVal = strVal.substring(2); 
+                  if (!phoneRegex.test(strVal)) { invalidCellsCount++; flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'Phone' }); }
+                }
+                else if (headerLower.includes('gst') || headerLower.includes('gstin')) {
+                  strVal = strVal.toUpperCase();
+                  if (strVal.length !== 15 || !gstRegex.test(strVal)) { invalidCellsCount++; flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'GSTIN' }); }
+                }
+                else if (headerLower.includes('pan')) {
+                  strVal = strVal.toUpperCase();
+                  if (!panRegex.test(strVal)) { invalidCellsCount++; flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'PAN' }); }
+                }
+                else if (headerLower.includes('date') || headerLower.includes('dob')) {
+                  let formattedDate = standardizeDate(strVal);
+                  if (formattedDate === "Invalid Date") {
+                    invalidCellsCount++;
+                    flaggedDetails.push({ row: index + 2, col: h, val: strVal, type: 'Date' });
+                  } else {
+                    strVal = formattedDate;
+                  }
+                }
+                row[h] = strVal; 
+              }
+            });
+
+            let rowString = JSON.stringify(row);
+            if (seenRows.has(rowString)) {
+              duplicatesRemoved++;
+              return;
+            }
+            seenRows.add(rowString);
+            cleanedData.push(row);
+          });
+
+          cleanedDataGlobal = cleanedData;
+
+          document.getElementById('stat-total').textContent = totalRows;
+          document.getElementById('stat-duplicates').textContent = duplicatesRemoved;
+          document.getElementById('stat-empty').textContent = emptyRowsRemoved;
+          document.getElementById('stat-cleaned').textContent = cleanedData.length;
+          document.getElementById('filename-badge').textContent = file.name;
+
+          if (invalidCellsCount > 0) {
+            document.getElementById('warning-text').textContent = `${invalidCellsCount} cells have invalid formatting and are flagged.`;
+            document.getElementById('warning-banner').hidden = false;
+            
+            let errBox = document.getElementById('error-details-box');
+            let errList = document.getElementById('error-list');
+            if (flaggedDetails.length > 0) {
+                errBox.style.display = 'block';
+                errList.innerHTML = flaggedDetails.map(e => `<div style="display:flex; justify-content:space-between; border-bottom: 1px solid #374151; padding-bottom: 4px;"><span>Row ${e.row} (<strong>${e.col}</strong>)</span> <span style="color: #F87171;">${e.type}: ${e.val || 'Empty'}</span></div>`).join('');
+            } else {
+                errBox.style.display = 'none';
+            }
+          } else {
+            document.getElementById('warning-banner').hidden = true;
+            document.getElementById('error-details-box').style.display = 'none';
+          }
+
+          // AI Insight Logic
+          let insightBox = document.getElementById('insight-box');
+          if (duplicatesRemoved > 0 || emptyRowsRemoved > 0) {
+            insightBox.style.display = 'flex';
+            document.getElementById('insight-text').textContent = `AI Insight: We cleaned ${duplicatesRemoved + emptyRowsRemoved} errors for you, saving you roughly 2 hours of manual work!`;
+          }
+          setTimeout(() => {
+            renderTable(headersGlobal, rawDataGlobal);
+            document.body.dataset.view = 'results';
+          }, 1500); // 1.5 second delay for smooth feel
+        },
+        error: function(err) {
+          alert("Error reading file: " + err.message);
+          document.body.dataset.view = 'upload';
+        }
+      });
+    });
+
+    function renderTable(headers, data) {
+      const thead = document.getElementById('preview-thead');
+      const tbody = document.getElementById('preview-tbody');
+      const caption = document.getElementById('table-caption');
+      
+      thead.innerHTML = '';
+      tbody.innerHTML = '';
+      if (!headers || headers.length === 0) return;
+
+      let trHead = document.createElement('tr');
+      headers.forEach(h => {
+        let th = document.createElement('th');
+        th.textContent = h || "Empty";
+        trHead.appendChild(th);
+      });
+      thead.appendChild(trHead);
+
+      const displayData = data.slice(0, 100);
+      displayData.forEach(row => {
+        let tr = document.createElement('tr');
+        headers.forEach(h => {
+          if (!h) return;
+          let td = document.createElement('td');
+          let val = row[h] ? row[h].toString().trim() : '';
+          td.textContent = val; 
+          
+          let headerLower = h.toLowerCase();
+          
+          if (headerLower.includes('email') && val !== '') {
+            if (!emailRegex.test(val)) td.classList.add('invalid-cell');
+          } 
+          else if ((headerLower.includes('phone') || headerLower.includes('mobile')) && val !== '') {
+             let cleanPhone = val.replace(/[\s\-\(\)\+]/g, '');
+             if (cleanPhone.length === 12 && cleanPhone.startsWith('91')) cleanPhone = cleanPhone.substring(2);
+             if (!phoneRegex.test(cleanPhone)) td.classList.add('invalid-cell');
+          }
+          else if ((headerLower.includes('gst') || headerLower.includes('gstin')) && val !== '') {
+             if (val.length !== 15 || !gstRegex.test(val)) td.classList.add('invalid-cell');
+          }
+          else if (headerLower.includes('pan') && val !== '') {
+             if (!panRegex.test(val)) td.classList.add('invalid-cell');
+          }
+          else if ((headerLower.includes('date') || headerLower.includes('dob')) && val !== '') {
+             if (val === "Invalid Date" || !val.match(/^\d{2}-\d{2}-\d{4}$/)) {
+               td.classList.add('invalid-cell');
+             }
+          }
+
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+
+      caption.textContent = `Showing first ${Math.min(100, data.length)} of ${data.length} rows`;
+    }
+
+    document.getElementById('tab-messy').addEventListener('click', function() {
+      this.classList.add('active');
+      document.getElementById('tab-cleaned').classList.remove('active');
+      renderTable(headersGlobal, rawDataGlobal);
+    });
+
+    document.getElementById('tab-cleaned').addEventListener('click', function() {
+      this.classList.add('active');
+      document.getElementById('tab-messy').classList.remove('active');
+      renderTable(headersGlobal, cleanedDataGlobal);
+    });
+
+    document.getElementById('download-btn').addEventListener('click', function() {
+  if (cleanedDataGlobal.length === 0) return;
+  const csv = Papa.unparse(cleanedDataGlobal);
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = originalFileName.replace('.csv', '') + '_cleaned.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+    document.getElementById('clean-another-btn').addEventListener('click', function() {
+      fileInput.value = ''; 
+      document.body.dataset.view = 'upload';
+    });
+        
+
+    
+    // Save to History Function
+    function saveHistory(fileName) {
+      let history = JSON.parse(localStorage.getItem('aica_history') || '[]');
+      history.unshift({ name: fileName, time: new Date().toLocaleTimeString() });
+      history = history.slice(0, 5); // Keep only last 5
+      localStorage.setItem('aica_history', JSON.stringify(history));
+      renderHistory();
+    }
+
+    // Render History Function
+    function renderHistory() {
+      let history = JSON.parse(localStorage.getItem('aica_history') || '[]');
+      let container = document.getElementById('recent-activity-container');
+      let list = document.getElementById('recent-activity-list');
+      
+      if (history.length > 0) {
+        container.style.display = 'block';
+        list.innerHTML = history.map(item => `
+          <div class="activity-item">
+            <span class="activity-file">📄 ${item.name}</span>
+            <span class="activity-time">${item.time}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Call renderHistory when app loads
+    document.addEventListener('DOMContentLoaded', () => {
+      renderHistory();
+    });
+
+    // ==========================================
+    // PHASE 6B: GST RECON FILE UPLOAD LOGIC
+    // ==========================================
+    
+    let purchaseData = null;
+    let gstrData = null;
+    let reconResultsGlobal = null; 
+
+    // 1. Drop-zones ko clickable banao (taaki click karne par file picker khule)
+    document.querySelectorAll('[data-screen="gst-upload"] .drop-zone').forEach(zone => {
+      zone.addEventListener('click', () => {
+        const fileInput = zone.querySelector('input[type="file"]');
+        if (fileInput) fileInput.click();
+      });
+    });
+
+    // 2. Purchase Book File Read karo
+    document.getElementById('purchase-file').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      const titleEl = this.parentElement.querySelector('.drop-zone-title');
+      titleEl.textContent = "Reading file...";
+
+      Papa.parse(file, {
+        header: true,
+        skipEmptyLines: true,
+        complete: function(results) {
+          purchaseData = results.data;
+          titleEl.textContent = file.name;
+          titleEl.style.color = "var(--color-success)"; // Naam green ho jayega
+          checkEnableMatch();
+        }
+      });
+    });
+
+    // 3. GSTR-2B File Read karo
+    document.getElementById('gstr-file').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      const titleEl = this.parentElement.querySelector('.drop-zone-title');
+      titleEl.textContent = "Reading file...";
+
+      Papa.parse(file, {
+        header: true,
+        skipEmptyLines: true,
+        complete: function(results) {
+          gstrData = results.data;
+          titleEl.textContent = file.name;
+          titleEl.style.color = "var(--color-success)"; // Naam green ho jayega
+          checkEnableMatch();
+        }
+      });
+    });
+
+    // 4. Button Enable karne ka logic
+    function checkEnableMatch() {
+      const btn = document.getElementById('start-recon-btn');
+      if (purchaseData && gstrData) {
+        btn.disabled = false;
+        btn.style.opacity = '1';
+        btn.textContent = "Match Invoices Now";
+      }
+    } 
+    // ==========================================
+// PHASE 6C: MATCHING ENGINE LOGIC (DIMAAG)
+// ==========================================
+
+document.getElementById('start-recon-btn').addEventListener('click', function() {
+  if (!purchaseData || !gstrData) return;
+
+  let bookMap = new Map();
+  let matchedCount = 0;
+  let mismatchCount = 0;
+
+  // 1. Purchase Book data ko map me daalo (Invoice no. ke basis par)
+  purchaseData.forEach(row => {
+    // Column ke naam dhoondho (case-insensitive)
+    let invKey = Object.keys(row).find(k => k.toLowerCase().includes('invoice') || k.toLowerCase().includes('inv'));
+    let amtKey = Object.keys(row).find(k => k.toLowerCase().includes('amount') || k.toLowerCase().includes('value') || k.toLowerCase().includes('taxable'));
+    
+    if (invKey && row[invKey]) {
+      bookMap.set(row[invKey].trim(), {
+        amount: amtKey ? parseFloat(row[amtKey]) || 0 : 0,
+        status: 'Missing in 2B' 
+      });
+    }
+  });
+
+  // 2. GSTR-2B data se match karo
+  gstrData.forEach(row => {
+    let invKey = Object.keys(row).find(k => k.toLowerCase().includes('invoice') || k.toLowerCase().includes('inv'));
+    let amtKey = Object.keys(row).find(k => k.toLowerCase().includes('amount') || k.toLowerCase().includes('value') || k.toLowerCase().includes('taxable'));
+    
+    if (invKey && row[invKey]) {
+      let invNo = row[invKey].trim();
+      let amt2b = amtKey ? parseFloat(row[amtKey]) || 0 : 0;
+
+      if (bookMap.has(invNo)) {
+        let bookItem = bookMap.get(invNo);
+        // Amount match karo (1 rupee ka tolerance rakha hai)
+        if (Math.abs(bookItem.amount - amt2b) < 1) {
+          bookItem.status = 'Matched';
+          matchedCount++;
+        } else {
+          bookItem.status = 'Amount Mismatch';
+          mismatchCount++;
+        }
+      } else {
+         // 2B me hai par book me nahi
+         bookMap.set(invNo, { amount: amt2b, status: 'Missing in Book' });
+         mismatchCount++;
+      }
+    }
+  });
+
+  // 3. Result Screen par Numbers update karo
+  // FIX: Missing in 2B wale invoices ko bhi mismatch me count karo
+bookMap.forEach((value) => {
+  if (value.status === 'Missing in 2B') mismatchCount++;
+});
+
+// 3. Result Screen par Numbers update karo
+  document.getElementById('res-total-book').textContent = purchaseData.length;
+  document.getElementById('res-total-2b').textContent = gstrData.length;
+  document.getElementById('res-matched').textContent = matchedCount;
+  document.getElementById('res-mismatch').textContent = mismatchCount;
+
+  // 4. Table render karo
+  const tbody = document.getElementById('recon-tbody');
+  tbody.innerHTML = '';
   
+  bookMap.forEach((value, key) => {
+    let tr = document.createElement('tr');
+    
+    let tdInv = document.createElement('td');
+    tdInv.textContent = key;
+    
+    let tdStatus = document.createElement('td');
+    tdStatus.textContent = value.status;
+    if (value.status === 'Matched') {
+      tdStatus.style.color = "var(--color-success)";
+      tdStatus.style.fontWeight = "600";
+    } else {
+      tdStatus.style.color = "var(--color-error)";
+      tdStatus.style.fontWeight = "600";
+    }
+
+    let tdAmt = document.createElement('td');
+    tdAmt.textContent = value.amount;
+
+    tr.appendChild(tdInv);
+    tr.appendChild(tdStatus);
+    tr.appendChild(tdAmt);
+    tbody.appendChild(tr);
+  });
+
+  // 5. Result Screen par jao
+  reconResultsGlobal = bookMap;
+  document.body.dataset.view = 'gst-results';
+});
+    // ==========================================
+// PHASE 6D: DOWNLOAD GST RECON REPORT
+// ==========================================
+document.getElementById('download-recon-btn').addEventListener('click', function() {
+  if (!reconResultsGlobal || reconResultsGlobal.size === 0) return;
+
+  let csvData = [];
+  
+  reconResultsGlobal.forEach((value, key) => {
+    csvData.push({
+      'Invoice_No': key,
+      'Status': value.status,
+      'Amount': value.amount
+    });
+  });
+
+  const csv = Papa.unparse(csvData);
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'GST_Reconciliation_Report.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+  
+    // ==========================================
+    // NEW: Safe Recent Activity System
+    // ==========================================
+    function saveHistory(fileName) {
+      try {
+        let history = JSON.parse(localStorage.getItem('aica_history') || '[]');
+        history.unshift({ name: fileName, time: new Date().toLocaleTimeString() });
+        history = history.slice(0, 5); 
+        localStorage.setItem('aica_history', JSON.stringify(history));
+      } catch(e) { console.log("History save error ignored"); }
+    }
+
+    function renderHistory() {
+      try {
+        let history = JSON.parse(localStorage.getItem('aica_history') || '[]');
+        let container = document.getElementById('recent-activity-container');
+        let list = document.getElementById('recent-activity-list');
+        
+        if (history.length > 0 && container && list) {
+          container.style.display = 'block';
+          list.innerHTML = history.map(item => `
+            <div class="activity-item" style="display:flex; justify-content:space-between; padding:12px; background:var(--color-surface); border-radius:8px; border:1px solid var(--color-border); margin-bottom:8px; font-size:13px;">
+              <span style="color:var(--color-text-primary); font-weight:500;">📄 ${item.name}</span>
+              <span style="color:var(--color-text-secondary); font-size:11px;">${item.time}</span>
+            </div>
+          `).join('');
+        }
+      } catch(e) { console.log("History render error ignored"); }
+    }
+    
+    // Load hone par history dikhao
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(renderHistory, 500); // Thoda wait karke render karo
+    });
+
+
+    // ==========================================
+    // ROBUST HISTORY SYSTEM
+    // ==========================================
+    function saveHistory(fileName) {
+      try {
+        let history = JSON.parse(localStorage.getItem('aica_history') || '[]');
+        history.unshift({ name: fileName, time: new Date().toLocaleTimeString() });
+        history = history.slice(0, 5); 
+        localStorage.setItem('aica_history', JSON.stringify(history));
+      } catch(e) { console.log('History Save Error:', e); }
+    }
+
+    function renderHistory() {
+      try {
+        let history = JSON.parse(localStorage.getItem('aica_history') || '[]');
+        let container = document.getElementById('recent-activity-container');
+        let list = document.getElementById('recent-activity-list');
+        
+        if (history.length > 0 && container && list) {
+          container.style.display = 'block';
+          list.innerHTML = history.map(item => `
+            <div class="activity-item" style="display:flex; justify-content:space-between; padding:12px; background:var(--color-surface); border-radius:8px; border:1px solid var(--color-border); margin-bottom:8px; font-size:13px;">
+              <span style="color:var(--color-text-primary); font-weight:500;">📄 ${item.name}</span>
+              <span style="color:var(--color-text-secondary); font-size:11px;">${item.time}</span>
+            </div>
+          `).join('');
+        }
+      } catch(e) { console.log('History Render Error:', e); }
+    }
+
+    window.addEventListener('load', () => {
+        setTimeout(renderHistory, 500);
+    });
+
+</script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js');
+      });
+    }
+  
+    // ==========================================
+    // NEW: Safe Recent Activity System
+    // ==========================================
+    function saveHistory(fileName) {
+      try {
+        let history = JSON.parse(localStorage.getItem('aica_history') || '[]');
+        history.unshift({ name: fileName, time: new Date().toLocaleTimeString() });
+        history = history.slice(0, 5); 
+        localStorage.setItem('aica_history', JSON.stringify(history));
+      } catch(e) { console.log("History save error ignored"); }
+    }
+
+    function renderHistory() {
+      try {
+        let history = JSON.parse(localStorage.getItem('aica_history') || '[]');
+        let container = document.getElementById('recent-activity-container');
+        let list = document.getElementById('recent-activity-list');
+        
+        if (history.length > 0 && container && list) {
+          container.style.display = 'block';
+          list.innerHTML = history.map(item => `
+            <div class="activity-item" style="display:flex; justify-content:space-between; padding:12px; background:var(--color-surface); border-radius:8px; border:1px solid var(--color-border); margin-bottom:8px; font-size:13px;">
+              <span style="color:var(--color-text-primary); font-weight:500;">📄 ${item.name}</span>
+              <span style="color:var(--color-text-secondary); font-size:11px;">${item.time}</span>
+            </div>
+          `).join('');
+        }
+      } catch(e) { console.log("History render error ignored"); }
+    }
+    
+    // Load hone par history dikhao
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(renderHistory, 500); // Thoda wait karke render karo
+    });
+
+
+    // ==========================================
+    // ROBUST HISTORY SYSTEM
+    // ==========================================
+    function saveHistory(fileName) {
+      try {
+        let history = JSON.parse(localStorage.getItem('aica_history') || '[]');
+        history.unshift({ name: fileName, time: new Date().toLocaleTimeString() });
+        history = history.slice(0, 5); 
+        localStorage.setItem('aica_history', JSON.stringify(history));
+      } catch(e) { console.log('History Save Error:', e); }
+    }
+
+    function renderHistory() {
+      try {
+        let history = JSON.parse(localStorage.getItem('aica_history') || '[]');
+        let container = document.getElementById('recent-activity-container');
+        let list = document.getElementById('recent-activity-list');
+        
+        if (history.length > 0 && container && list) {
+          container.style.display = 'block';
+          list.innerHTML = history.map(item => `
+            <div class="activity-item" style="display:flex; justify-content:space-between; padding:12px; background:var(--color-surface); border-radius:8px; border:1px solid var(--color-border); margin-bottom:8px; font-size:13px;">
+              <span style="color:var(--color-text-primary); font-weight:500;">📄 ${item.name}</span>
+              <span style="color:var(--color-text-secondary); font-size:11px;">${item.time}</span>
+            </div>
+          `).join('');
+        }
+      } catch(e) { console.log('History Render Error:', e); }
+    }
+
+    window.addEventListener('load', () => {
+        setTimeout(renderHistory, 500);
+    });
+
+</script>
 </body>
 </html>
